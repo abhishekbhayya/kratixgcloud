@@ -1,0 +1,13 @@
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - promises/gke-cluster/workflows/resource/configure/provision-gke/Dockerfile
+      - -t
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/kratix-workflows/provision-gke:v0.1.6
+      - .
+
+images:
+  - asia-south1-docker.pkg.dev/$PROJECT_ID/kratix-workflows/provision-gke:v0.1.6

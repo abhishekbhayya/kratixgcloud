@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform.tfstate.lock.info
+*.tfvars
+*.tfvars.json
+
+# Node.js
+**/node_modules/
+**/dist/
+**/dist-types/
+**/coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/credentials.json
+**/*.pem
+**/*.key
+
+# Logs and temporary files
+**/logs/
+*.log
+.DS_Store
+Thumbs.db

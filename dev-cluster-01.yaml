@@ -1,0 +1,11 @@
+
+apiVersion: gke.kratixgcloud.io/v1alpha1
+kind: GKECluster
+metadata:
+  name: dev-cluster-01
+  namespace: default
+spec:
+  region: asia-south1
+  zone: asia-south1-a
+  machineType: e2-standard-2
+  nodeCount: 1

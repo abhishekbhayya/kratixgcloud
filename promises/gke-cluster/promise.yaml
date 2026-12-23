@@ -1,0 +1,107 @@
+
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+
+metadata:
+  name: gke-cluster
+  labels:
+    kratix.io/promise-version: v0.1.6
+
+spec:
+  api:
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+
+    metadata:
+      name: gkeclusters.gke.kratixgcloud.io
+
+    spec:
+      group: gke.kratixgcloud.io
+
+      names:
+        kind: GKECluster
+        plural: gkeclusters
+        singular: gkecluster
+
+      scope: Namespaced
+
+      versions:
+        - name: v1alpha1
+          served: true
+          storage: true
+
+          schema:
+            openAPIV3Schema:
+              type: object
+              properties:
+                spec:
+                  type: object
+                  required:
+                    - clusterType
+                    - region
+                  properties:
+                    clusterType:
+                      type: string
+                      description: GKE availability type
+                      default: zonal
+                      enum:
+                        - zonal
+                        - regional
+
+                    region:
+                      type: string
+                      description: GCP region
+                      default: asia-south1
+
+                    zone:
+                      type: string
+                      description: GCP zone, used only for zonal clusters
+
+                    machineType:
+                      type: string
+                      description: Machine type for worker nodes
+                      default: e2-standard-2
+                      enum:
+                        - e2-medium
+                        - e2-standard-2
+
+                    nodeCount:
+                      type: integer
+                      description: Total number of worker nodes
+                      default: 1
+                      minimum: 1
+                      maximum: 3
+
+  workflows:
+    resource:
+      configure:
+        - apiVersion: platform.kratix.io/v1alpha1
+          kind: Pipeline
+          metadata:
+            name: provision-gke
+          spec:
+            rbac:
+              serviceAccount: gke-provisioner-wi
+
+            containers:
+              - name: provision-gke
+                image: asia-south1-docker.pkg.dev/project-2ad285f5-2828-46ef-9de/kratix-workflows/provision-gke:v0.1.6
+                env:
+                  - name: GCP_PROJECT_ID
+                    value: project-2ad285f5-2828-46ef-9de
+
+      delete:
+        - apiVersion: platform.kratix.io/v1alpha1
+          kind: Pipeline
+          metadata:
+            name: destroy-gke
+          spec:
+            rbac:
+              serviceAccount: gke-provisioner-wi
+
+            containers:
+              - name: destroy-gke
+                image: asia-south1-docker.pkg.dev/project-2ad285f5-2828-46ef-9de/kratix-workflows/destroy-gke:v0.1.6
+                env:
+                  - name: GCP_PROJECT_ID
+                    value: project-2ad285f5-2828-46ef-9de

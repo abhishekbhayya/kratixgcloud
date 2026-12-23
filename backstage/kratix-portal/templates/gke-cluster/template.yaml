@@ -1,0 +1,75 @@
+
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+
+metadata:
+  name: create-gke-cluster
+  title: Create GKE Cluster
+  description: Provision a GKE cluster through Kratix
+
+spec:
+  owner: user:default/guest
+  type: infrastructure
+
+  parameters:
+    - title: Cluster Configuration
+      required:
+        - clusterName
+        - clusterType
+        - region
+        - machineType
+        - nodeCount
+
+      properties:
+        clusterName:
+          title: Cluster Name
+          type: string
+          description: Maximum 16 characters. The default namespace prefix is added automatically.
+          minLength: 1
+          maxLength: 16
+          pattern: '^[a-z]([a-z0-9-]*[a-z0-9])?$'
+
+        clusterType:
+          title: Cluster Type
+          type: string
+          default: zonal
+          enum:
+            - zonal
+            - regional
+
+        region:
+          title: GCP Region
+          type: string
+          default: asia-south1
+
+        zone:
+          title: GCP Zone
+          type: string
+          default: asia-south1-a
+
+        machineType:
+          title: Worker Machine Type
+          type: string
+          default: e2-medium
+          enum:
+            - e2-medium
+            - e2-standard-2
+
+        nodeCount:
+          title: Total Worker Nodes
+          type: integer
+          default: 1
+          minimum: 1
+          maximum: 3
+
+  steps:
+  - id: create-cluster
+    name: Submit GKE cluster request to Kratix
+    action: kubernetes:create-gke-cluster
+    input:
+      clusterName: ${{ parameters.clusterName }}
+      clusterType: ${{ parameters.clusterType }}
+      region: ${{ parameters.region }}
+      zone: ${{ parameters.zone }}
+      machineType: ${{ parameters.machineType }}
+      nodeCount: ${{ parameters.nodeCount }}
